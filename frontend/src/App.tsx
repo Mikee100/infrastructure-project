@@ -43,6 +43,7 @@ import {
 } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
 import './App.css';
+import WorkflowLab from './WorkflowLab';
 
 const navigation = [
   { title: 'MAIN', items: [
@@ -373,6 +374,8 @@ function App() {
               }
             />
           </section>
+
+          <WorkflowLab />
 
           <section className="middle-grid">
             <div className="panel resource-panel">

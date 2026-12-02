@@ -107,6 +107,43 @@ app.get('/stats/:code', async (req, res) => {
   res.json(rows[0]);
 });
 
+
+// Read-only redirect diagnostic. Does not queue a click or modify the cache.
+app.get('/diagnostics/redirect/:code', async (req, res) => {
+  const { code } = req.params;
+
+  try {
+    const cachedUrl = await redis.get(`link:${code}`);
+    const cacheHit = Boolean(cachedUrl);
+
+    let url = cachedUrl;
+
+    if (!url) {
+      const { rows } = await pool.query(
+        'SELECT url FROM links WHERE code = $1',
+        [code]
+      );
+
+      if (rows.length === 0) {
+        return res.status(404).json({ error: 'Not found' });
+      }
+
+      url = rows[0].url;
+    }
+
+    res.json({
+      code,
+      redirectStatus: 302,
+      cache: cacheHit ? 'HIT' : 'MISS',
+      destination: url
+    });
+  } catch (err) {
+    console.error('redirect diagnostic failed:', err.message);
+    res.status(500).json({ error: 'Diagnostic failed' });
+  }
+});
+
+
 app.get('/:code', async (req, res) => {
   const { code } = req.params;
   try {
