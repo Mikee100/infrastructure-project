@@ -1,0 +1,128 @@
+.history-section {
+  gap: 16px;
+}
+
+.history-heading {
+  align-items: center;
+}
+
+.history-range-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.history-range-controls button {
+  padding: 8px 11px;
+  border: 1px solid #30445b;
+  border-radius: 7px;
+  background: #172538;
+  color: #a9b5c4;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.history-range-controls button:hover {
+  background: #20334a;
+  color: #e6edf7;
+}
+
+.history-range-controls button.active {
+  border-color: #42d6a4;
+  background: #15352f;
+  color: #42d6a4;
+}
+
+.history-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.history-card {
+  min-width: 0;
+  padding: 18px 14px 10px;
+  border: 1px solid #26364a;
+  border-radius: 13px;
+  background: #111d2d;
+}
+
+.history-card-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 0 5px 12px;
+}
+
+.history-card-heading h4 {
+  margin: 0 0 5px;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.history-card-heading p {
+  margin: 0;
+  color: #8190a4;
+  font-size: 10px;
+}
+
+.history-card-heading > span {
+  color: #8190a4;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+}
+
+.history-chart {
+  width: 100%;
+  min-width: 0;
+}
+
+.history-message {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 100px;
+  padding: 20px;
+  border: 1px solid #26364a;
+  border-radius: 13px;
+  background: #111d2d;
+  color: #8190a4;
+  font-size: 12px;
+  text-align: center;
+}
+
+.history-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  color: #8190a4;
+  font-size: 10px;
+}
+
+@media (max-width: 900px) {
+  .history-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 700px) {
+  .history-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .history-range-controls {
+    width: 100%;
+  }
+
+  .history-range-controls button {
+    flex: 1;
+  }
+
+  .history-footer {
+    flex-direction: column;
+  }
+}

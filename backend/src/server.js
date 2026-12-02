@@ -1,5 +1,6 @@
 const express = require('express');
 const crypto = require('crypto');
+const os = require('os');
 const { Pool } = require('pg');
 const Redis = require('ioredis');
 const config = require('./config');
@@ -25,6 +26,16 @@ function isValidUrl(value) {
     return false;
   }
 }
+
+// Identify which API instance handled the request.
+app.get('/instance', (req, res) => {
+  res.json({
+    service: 'api',
+    instance: os.hostname(),
+    pid: process.pid,
+    checkedAt: new Date().toISOString()
+  });
+});
 
 // Health check: load balancers and Kubernetes will call this later.
 app.get('/health', async (req, res) => {
@@ -223,6 +234,99 @@ app.get('/monitoring/containers', async (req, res) => {
   }
 });
 
+// Historical infrastructure metrics endpoint.
+app.get('/monitoring/history', async (req, res) => {
+  const ranges = {
+    '1h': {
+      interval: '1 hour',
+      bucket: '1 minute',
+      bucketMinutes: 1
+    },
+    '6h': {
+      interval: '6 hours',
+      bucket: '5 minutes',
+      bucketMinutes: 5
+    },
+    '24h': {
+      interval: '24 hours',
+      bucket: '15 minutes',
+      bucketMinutes: 15
+    }
+  };
+
+  const range = req.query.range || '1h';
+  const service = req.query.service || null;
+
+  if (!ranges[range]) {
+    return res.status(400).json({
+      status: 'error',
+      error: 'Invalid range. Use 1h, 6h, or 24h.'
+    });
+  }
+
+  if (service && (typeof service !== 'string' || service.length > 64)) {
+    return res.status(400).json({
+      status: 'error',
+      error: 'Invalid service filter.'
+    });
+  }
+
+  const selectedRange = ranges[range];
+
+  try {
+    const { rows } = await pool.query(
+      `
+      SELECT
+        date_bin(
+          $1::interval,
+          collected_at,
+          TIMESTAMPTZ '2000-01-01 00:00:00+00'
+        ) AS bucket,
+        container_id,
+        container_name,
+        service,
+        ROUND(AVG(cpu_percent)::numeric, 2) AS avg_cpu_percent,
+        ROUND(AVG(memory_percent)::numeric, 2) AS avg_memory_percent,
+        AVG(memory_usage_bytes)::bigint AS avg_memory_usage_bytes,
+        AVG(memory_limit_bytes)::bigint AS avg_memory_limit_bytes,
+        COUNT(*)::integer AS sample_count
+      FROM container_metrics
+      WHERE collected_at >= NOW() - $2::interval
+        AND ($3::text IS NULL OR service = $3)
+      GROUP BY
+        bucket,
+        container_id,
+        container_name,
+        service
+      ORDER BY bucket ASC, service ASC, container_name ASC
+      `,
+      [
+        selectedRange.bucket,
+        selectedRange.interval,
+        service
+      ]
+    );
+
+    res.set('Cache-Control', 'no-store');
+
+    res.json({
+      status: 'ok',
+      range,
+      bucketMinutes: selectedRange.bucketMinutes,
+      service,
+      pointCount: rows.length,
+      points: rows,
+      checkedAt: new Date().toISOString()
+    });
+  } catch (err) {
+    console.error('Historical metrics query failed:', err.message);
+
+    res.status(500).json({
+      status: 'error',
+      error: 'Could not retrieve historical metrics.'
+    });
+  }
+});
 
 app.post('/shorten', async (req, res) => {
   const { url } = req.body || {};

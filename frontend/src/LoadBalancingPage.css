@@ -1,0 +1,50 @@
+.lb-page{display:flex;flex-direction:column;gap:14px;color:#e6edf7}
+.lb-toolbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.lb-seg{display:flex;border:1px solid #1f2b40;border-radius:10px;overflow:hidden}
+.lb-seg button{border:0;background:#0d1626;color:#8fa0b8;padding:9px 16px;cursor:pointer;font-size:13px}
+.lb-seg button.on{background:#1d4ed8;color:#fff}
+.lb-badge{font-size:11px;font-weight:700;letter-spacing:.08em;padding:5px 10px;border-radius:99px;border:1px solid}
+.lb-badge.sim{color:#a78bfa;border-color:#a78bfa;background:rgba(167,139,250,.08)}
+.lb-badge.real{color:#34d399;border-color:#34d399;background:rgba(52,211,153,.08)}
+.lb-note{margin:0;color:#8fa0b8;font-size:13px}
+.lb-main{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px}
+@media (max-width:1100px){.lb-main{grid-template-columns:1fr}}
+.lb-card{background:#0c1422;border:1px solid #1b2638;border-radius:14px;padding:16px;position:relative}
+.lb-card h3,.lb-stats-head h3{margin:0 0 10px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#8fa0b8}
+.lb-stats-head{display:flex;align-items:center;gap:10px}.lb-stats-head h3{margin:0}
+.lb-topology{padding:8px;background:radial-gradient(ellipse at 50% 40%,#101c30,#0a111d 70%)}
+.lb-svg{width:100%;height:auto;display:block}
+.lb-node{fill:#0f1a2c;stroke:#2a3a55;stroke-width:1.6}
+.lb-t{fill:#e6edf7;font-size:15px;font-weight:700}
+.lb-s{fill:#8fa0b8;font-size:11.5px}
+.lb-link{fill:none;stroke-width:2.2;opacity:.55}
+.lb-link.flow{stroke-dasharray:6 7;animation:lb-dash 1s linear infinite}
+.lb-link.dead{stroke:#ef4444;stroke-dasharray:2 8;opacity:.35}
+@keyframes lb-dash{to{stroke-dashoffset:-26}}
+.lb-down .lb-node{fill:#2a1216}
+.lb-overlay{position:absolute;inset:auto 16px 16px 16px;background:#0b1424ee;border:1px solid #2a3a55;border-radius:10px;padding:10px 14px;font-size:13px;color:#8fa0b8}
+.lb-overlay.err{border-color:#ef4444;color:#fca5a5}
+.lb-controls{display:flex;flex-direction:column;gap:8px}
+.lb-row{display:flex;flex-wrap:wrap;gap:8px}.lb-col{display:flex;flex-direction:column;gap:6px}
+.lb-label{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#6b7c95;margin-top:8px}
+.lb-btn{display:inline-flex;align-items:center;gap:6px;border:1px solid #243148;background:#0f1a2c;color:#e6edf7;padding:8px 12px;border-radius:9px;cursor:pointer;font-size:13px}
+.lb-btn:hover:not(:disabled){border-color:#3b82f6}.lb-btn:disabled{opacity:.45;cursor:not-allowed}
+.lb-btn.pri{background:#1d4ed8;border-color:#1d4ed8}
+.lb-btn.off{border-color:#ef4444;color:#fca5a5;background:#2a1216}
+.lb-chips{display:flex;flex-wrap:wrap;gap:6px}
+.lb-chips button{border:1px solid #243148;background:#0f1a2c;color:#8fa0b8;padding:6px 12px;border-radius:99px;cursor:pointer;font-size:12.5px;text-transform:capitalize}
+.lb-chips button.on{border-color:#22d3ee;color:#22d3ee;background:rgba(34,211,238,.08)}
+.lb-hint{font-size:12.5px;color:#6b7c95;margin:6px 0 0}
+.lb-warn{font-size:13px;color:#fbbf24;background:rgba(245,158,11,.08);border:1px solid #f59e0b55;border-radius:9px;padding:10px;margin:6px 0 0}
+.lb-controls code,.lb-warn code,.lb-hint code{background:#16233a;padding:1px 5px;border-radius:5px}
+.lb-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.lb-stat{background:#0c1422;border:1px solid #1b2638;border-radius:12px;padding:12px 14px}
+.lb-stat span{display:block;font-size:12px;color:#8fa0b8}.lb-stat b{font-size:24px}
+.lb-bottom{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:14px}
+@media (max-width:900px){.lb-bottom{grid-template-columns:1fr}}
+.lb-bar{margin-bottom:12px}.lb-bar-top{display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px}
+.lb-track{height:9px;border-radius:99px;background:#16233a;overflow:hidden}
+.lb-track div{height:100%;border-radius:99px;transition:width .3s}
+.lb-log{height:230px;overflow:auto;font:12.5px/1.65 ui-monospace,Menlo,Consolas,monospace;background:#070c15;border-radius:10px;padding:10px 12px}
+.lb-log time{color:#52627b}.lb-log .ok{color:#6fdc9a}.lb-log .bad{color:#ff7b72}.lb-log .warn{color:#f2c14e}.lb-log .info{color:#a9b8cf}
+@media (prefers-reduced-motion:reduce){.lb-link.flow{animation:none}}

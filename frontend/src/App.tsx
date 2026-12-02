@@ -18,6 +18,7 @@ import {
   Network,
   Play,
   RefreshCw,
+  Scale,
   Server,
   Settings,
   ShieldCheck,
@@ -46,6 +47,8 @@ import '@xyflow/react/dist/style.css';
 import './App.css';
 import WorkflowLab from './WorkflowLab';
 import MonitoringPage from './MonitoringPage';
+import LoadBalancingPage from './LoadBalancingPage';
+
 
 const navigation = [
   {
@@ -69,6 +72,7 @@ const navigation = [
     title: 'OPERATIONS',
     items: [
       { label: 'Monitoring', icon: Activity },
+      { label: 'Load Balancing', icon: Scale },
       { label: 'Logs', icon: Terminal },
       { label: 'CI / CD', icon: Play },
     ],
@@ -428,9 +432,11 @@ function App() {
             </button>
           </section>
 
-          {activePage === 'Monitoring' ? (
-            <MonitoringPage />
-          ) : (
+         {activePage === 'Monitoring' ? (
+  <MonitoringPage />
+) : activePage === 'Load Balancing' ? (
+  <LoadBalancingPage />
+) : (
             <>
               <section className="system-banner">
                 <div className="system-status-icon">

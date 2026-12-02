@@ -12,6 +12,7 @@ import {
   AlertTriangle,
 } from 'lucide-react';
 import './MonitoringPage.css';
+import MonitoringHistory from './MonitoringHistory';
 
 type ContainerMetric = {
   id: string;
@@ -256,6 +257,7 @@ function MonitoringPage() {
         </div>
       </section>
 
+      <MonitoringHistory />
       <section className="monitor-section">
         <div className="monitor-section-heading">
           <div>
