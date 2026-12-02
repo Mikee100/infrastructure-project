@@ -76,6 +76,154 @@ app.get('/health/details', async (req, res) => {
   });
 });
 
+
+// Read-only Docker container monitoring endpoint.
+app.get('/monitoring/containers', async (req, res) => {
+  const dockerApiUrl = process.env.DOCKER_API_URL;
+
+  if (!dockerApiUrl) {
+    return res.status(503).json({
+      status: 'unavailable',
+      error: 'Docker monitoring is not configured'
+    });
+  }
+
+  try {
+    const response = await fetch(
+      `${dockerApiUrl}/containers/json?all=1`,
+      { signal: AbortSignal.timeout(5000) }
+    );
+
+    if (!response.ok) {
+      throw new Error(`Docker API returned HTTP ${response.status}`);
+    }
+
+    const allContainers = await response.json();
+
+    // Only monitor containers belonging to this Compose project.
+    const containers = allContainers.filter(
+  container =>
+    container.Labels?.['com.docker.compose.project'] === 'backend' &&
+    container.Labels?.['com.docker.compose.service'] !== 'docker-proxy'
+);
+    const monitoredContainers = await Promise.all(
+      containers.map(async container => {
+        const service =
+          container.Labels?.['com.docker.compose.service'] || 'unknown';
+
+        const result = {
+          id: container.Id.slice(0, 12),
+          name: (container.Names?.[0] || '').replace(/^\//, ''),
+          service,
+          image: container.Image,
+          state: container.State,
+          status: container.Status,
+          health: container.Health?.Status || null,
+          cpuPercent: null,
+          memoryUsageBytes: null,
+          memoryLimitBytes: null,
+          memoryPercent: null,
+          metricsError: null
+        };
+
+        // Exited containers have no live resource statistics.
+        if (container.State !== 'running') {
+          return result;
+        }
+
+        try {
+          const statsResponse = await fetch(
+            `${dockerApiUrl}/containers/${container.Id}/stats?stream=false`,
+            { signal: AbortSignal.timeout(5000) }
+          );
+
+          if (!statsResponse.ok) {
+            throw new Error(`Stats API returned HTTP ${statsResponse.status}`);
+          }
+
+          const stats = await statsResponse.json();
+
+          // Calculate CPU percentage from Docker's cumulative counters.
+          const cpuUsage = stats.cpu_stats?.cpu_usage?.total_usage;
+          const previousCpuUsage =
+            stats.precpu_stats?.cpu_usage?.total_usage;
+
+          const systemUsage = stats.cpu_stats?.system_cpu_usage;
+          const previousSystemUsage =
+            stats.precpu_stats?.system_cpu_usage;
+
+          const cpuDelta = cpuUsage - previousCpuUsage;
+          const systemDelta = systemUsage - previousSystemUsage;
+
+          const cpuCount =
+            stats.cpu_stats?.online_cpus ||
+            stats.cpu_stats?.cpu_usage?.percpu_usage?.length ||
+            1;
+
+          if (
+            Number.isFinite(cpuDelta) &&
+            Number.isFinite(systemDelta) &&
+            cpuDelta >= 0 &&
+            systemDelta > 0
+          ) {
+            result.cpuPercent = Number(
+              ((cpuDelta / systemDelta) * cpuCount * 100).toFixed(2)
+            );
+          }
+
+          // Exclude inactive file cache where Docker reports it.
+          const memory = stats.memory_stats || {};
+          const cache =
+            memory.stats?.inactive_file ??
+            memory.stats?.cache ??
+            0;
+
+          if (
+            Number.isFinite(memory.usage) &&
+            Number.isFinite(memory.limit)
+          ) {
+            result.memoryUsageBytes = Math.max(0, memory.usage - cache);
+            result.memoryLimitBytes = memory.limit;
+
+            if (memory.limit > 0) {
+              result.memoryPercent = Number(
+                ((result.memoryUsageBytes / memory.limit) * 100).toFixed(2)
+              );
+            }
+          }
+        } catch (statsError) {
+          result.metricsError = 'Resource statistics unavailable';
+          console.error(
+            `Container stats failed for ${result.name}:`,
+            statsError.message
+          );
+        }
+
+        return result;
+      })
+    );
+
+    res.set('Cache-Control', 'no-store');
+
+    res.json({
+      status: 'ok',
+      project: 'backend',
+      containerCount: monitoredContainers.length,
+      containers: monitoredContainers,
+      checkedAt: new Date().toISOString()
+    });
+  } catch (err) {
+    console.error('Docker monitoring failed:', err.message);
+
+    res.status(503).json({
+      status: 'unavailable',
+      error: 'Could not retrieve Docker monitoring information',
+      checkedAt: new Date().toISOString()
+    });
+  }
+});
+
+
 app.post('/shorten', async (req, res) => {
   const { url } = req.body || {};
   if (!url || !isValidUrl(url)) {
